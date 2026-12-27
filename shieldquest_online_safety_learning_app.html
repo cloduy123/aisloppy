@@ -1,0 +1,1196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShieldQuest – Master Online Safety</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Nunito & Inter for that friendly, chunky Duolingo feel -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --duo-green: #58CC02;
+      --duo-green-dark: #46A302;
+      --duo-teal: #00B894;
+      --duo-teal-dark: #008B6F;
+      --duo-blue: #1CB0F6;
+      --duo-blue-dark: #1899D6;
+      --duo-yellow: #FFC800;
+      --duo-yellow-dark: #E5A500;
+      --duo-red: #FF4B4B;
+      --duo-red-dark: #EA2B2B;
+      --duo-purple: #CE82FF;
+      --duo-purple-dark: #A568CC;
+      --duo-gray: #E5E5E5;
+      --duo-gray-dark: #CECECE;
+    }
+
+    body {
+      font-family: 'Nunito', 'Inter', sans-serif;
+      background-color: #FFFFFF;
+      color: #3C3C3C;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Tactile 3D Duolingo-style Buttons */
+    .btn-3d {
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+      position: relative;
+      user-select: none;
+    }
+    .btn-3d:active:not(:disabled) {
+      transform: translateY(4px);
+    }
+
+    .btn-green {
+      background-color: var(--duo-green);
+      border-bottom: 5px solid var(--duo-green-dark);
+      color: white;
+    }
+    .btn-green:active:not(:disabled) { border-bottom-width: 1px; margin-top: 4px; }
+
+    .btn-teal {
+      background-color: var(--duo-teal);
+      border-bottom: 5px solid var(--duo-teal-dark);
+      color: white;
+    }
+    .btn-teal:active:not(:disabled) { border-bottom-width: 1px; margin-top: 4px; }
+
+    .btn-blue {
+      background-color: var(--duo-blue);
+      border-bottom: 5px solid var(--duo-blue-dark);
+      color: white;
+    }
+    .btn-blue:active:not(:disabled) { border-bottom-width: 1px; margin-top: 4px; }
+
+    .btn-yellow {
+      background-color: var(--duo-yellow);
+      border-bottom: 5px solid var(--duo-yellow-dark);
+      color: #523900;
+    }
+    .btn-yellow:active:not(:disabled) { border-bottom-width: 1px; margin-top: 4px; }
+
+    .btn-red {
+      background-color: var(--duo-red);
+      border-bottom: 5px solid var(--duo-red-dark);
+      color: white;
+    }
+    .btn-red:active:not(:disabled) { border-bottom-width: 1px; margin-top: 4px; }
+
+    .btn-purple {
+      background-color: var(--duo-purple);
+      border-bottom: 5px solid var(--duo-purple-dark);
+      color: white;
+    }
+    .btn-purple:active:not(:disabled) { border-bottom-width: 1px; margin-top: 4px; }
+
+    .btn-white {
+      background-color: #FFFFFF;
+      border: 2px solid #E5E5E5;
+      border-bottom: 4px solid #E5E5E5;
+      color: #3C3C3C;
+    }
+    .btn-white:hover:not(:disabled) {
+      background-color: #F7F7F7;
+    }
+    .btn-white.selected {
+      background-color: #DDF4FF;
+      border-color: #84D8FF;
+      border-bottom-color: #1CB0F6;
+      color: #1899D6;
+    }
+    .btn-white.correct {
+      background-color: #D7FFB8;
+      border-color: #A5ED6E;
+      border-bottom-color: #58CC02;
+      color: #46A302;
+    }
+    .btn-white.wrong {
+      background-color: #FFDFE0;
+      border-color: #FF9C9E;
+      border-bottom-color: #FF4B4B;
+      color: #EA2B2B;
+    }
+
+    /* Path Node Styling */
+    .path-node {
+      width: 78px;
+      height: 70px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.1s ease;
+      position: relative;
+    }
+    .path-node:hover {
+      transform: scale(1.06);
+    }
+    .path-node:active {
+      transform: translateY(5px) scale(0.98);
+    }
+
+    /* Animations */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+    .animate-shake { animation: shake 0.4s ease-in-out; }
+
+    @keyframes flameFlicker {
+      0%, 100% { transform: scale(1) rotate(-2deg); }
+      50% { transform: scale(1.12) rotate(2deg); }
+    }
+    .animate-flame { animation: flameFlicker 1.4s infinite ease-in-out; display: inline-block; }
+
+    @keyframes bounceSoft {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-bounce-soft { animation: bounceSoft 2.4s infinite ease-in-out; }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: #F7F7F7; }
+    ::-webkit-scrollbar-thumb { background: #D4D4D4; border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: #B8B8B8; }
+
+    /* Confetti Canvas */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 9999;
+    }
+  </style>
+</head>
+<body class="bg-white min-h-screen flex flex-col">
+
+  <!-- Confetti Canvas Overlay -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- TOP STATS BAR (Sticky) -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b-2 border-gray-200">
+    <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
+      <!-- Brand + Mascot -->
+      <div class="flex items-center gap-2 cursor-pointer" onclick="switchTab('learn')">
+        <div class="w-10 h-10 rounded-xl bg-[#58CC02] border-b-4 border-[#46A302] flex items-center justify-center shadow-sm">
+          <!-- Shieldy Mini SVG -->
+          <svg class="w-7 h-7" viewBox="0 0 64 64" fill="none">
+            <path d="M32 6L10 14V30C10 44.5 19.5 55.5 32 60C44.5 55.5 54 44.5 54 30V14L32 6Z" fill="#FFFFFF"/>
+            <path d="M32 10L14 16.8V30C14 42 21.8 51.3 32 55.2C42.2 51.3 50 42 50 30V16.8L32 10Z" fill="#58CC02"/>
+            <circle cx="24" cy="28" r="5" fill="white"/>
+            <circle cx="40" cy="28" r="5" fill="white"/>
+            <circle cx="24" cy="28" r="2.5" fill="#1E293B"/>
+            <circle cx="40" cy="28" r="2.5" fill="#1E293B"/>
+            <path d="M28 34L32 39L36 34H28Z" fill="#FFC800"/>
+          </svg>
+        </div>
+        <span class="font-black text-xl tracking-tight text-[#58CC02] hidden sm:inline">ShieldQuest</span>
+      </div>
+
+      <!-- Live Stats -->
+      <div class="flex items-center gap-3 sm:gap-5 font-extrabold text-sm sm:text-base">
+        <!-- Daily Streak -->
+        <div class="flex items-center gap-1.5 text-orange-500 bg-orange-50 px-2.5 py-1 rounded-xl border border-orange-200" title="Daily Streak">
+          <span class="text-lg animate-flame">🔥</span>
+          <span id="stat-streak">3</span>
+        </div>
+        <!-- XP Gems -->
+        <div class="flex items-center gap-1.5 text-[#1CB0F6] bg-sky-50 px-2.5 py-1 rounded-xl border border-sky-200" title="XP Gems">
+          <span class="text-lg">💎</span>
+          <span id="stat-xp">120</span>
+        </div>
+        <!-- Hearts -->
+        <div class="flex items-center gap-1.5 text-[#FF4B4B] bg-rose-50 px-2.5 py-1 rounded-xl border border-rose-200" title="Hearts">
+          <span class="text-lg">❤️</span>
+          <span id="stat-hearts">5</span>
+        </div>
+        <!-- Squad Rank -->
+        <button onclick="switchTab('squads')" class="hidden md:flex items-center gap-1.5 text-[#A568CC] bg-purple-50 px-3 py-1 rounded-xl border border-purple-200 hover:bg-purple-100 transition">
+          <span>🏆</span>
+          <span>#2 Squad</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN LAYOUT: Sidebar on Desktop, Bottom Nav on Mobile -->
+  <div class="flex-1 max-w-5xl w-full mx-auto flex flex-col md:flex-row pb-24 md:pb-10">
+
+    <!-- DESKTOP SIDEBAR -->
+    <aside class="hidden md:flex flex-col w-60 pr-6 pt-6 gap-2 sticky top-16 h-[calc(100vh-4rem)]">
+      <button onclick="switchTab('learn')" data-nav="learn" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-2xl font-extrabold text-sm tracking-wide uppercase border-2 border-transparent hover:bg-gray-100 transition text-left">
+        <span class="text-2xl">🛡️</span> Learn Path
+      </button>
+      <button onclick="switchTab('minigame')" data-nav="minigame" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-2xl font-extrabold text-sm tracking-wide uppercase border-2 border-transparent hover:bg-gray-100 transition text-left">
+        <span class="text-2xl">🎮</span> Harm Spotter
+      </button>
+      <button onclick="switchTab('hub')" data-nav="hub" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-2xl font-extrabold text-sm tracking-wide uppercase border-2 border-transparent hover:bg-gray-100 transition text-left">
+        <span class="text-2xl">🚨</span> Action Hub
+      </button>
+      <button onclick="switchTab('squads')" data-nav="squads" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-2xl font-extrabold text-sm tracking-wide uppercase border-2 border-transparent hover:bg-gray-100 transition text-left">
+        <span class="text-2xl">🏆</span> Squads
+      </button>
+      <div class="mt-4 pt-4 border-t-2 border-gray-100">
+        <button onclick="startCCEQuickPlay()" class="w-full btn-3d btn-purple rounded-2xl py-3 px-4 font-black text-sm uppercase tracking-wide flex items-center justify-center gap-2 shadow-sm">
+          <span>⚡</span> CCE 60s Mode
+        </button>
+        <p class="text-[11px] text-gray-400 font-bold text-center mt-2">For school booths & CCE lessons</p>
+      </div>
+      <div class="mt-auto bg-gray-50 border-2 border-gray-200 rounded-2xl p-3 text-center">
+        <p class="text-xs font-extrabold text-gray-500">Singapore Digital for Life</p>
+        <p class="text-[11px] text-gray-400 mt-0.5">SET • THINK • REPORT • ENGAGE</p>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT AREA -->
+    <main class="flex-1 px-4 pt-6 md:pt-6">
+
+      <!-- VIEW 1: LEARN PATH (DUOLINGO-STYLE) -->
+      <section id="view-learn" class="space-y-8">
+        <!-- Welcome Mascot Banner -->
+        <div class="bg-[#F0FDF4] border-2 border-[#BBF7D0] rounded-3xl p-4 sm:p-5 flex items-center gap-4">
+          <div class="w-16 h-16 sm:w-20 sm:h-20 flex-shrink-0 animate-bounce-soft">
+            <svg viewBox="0 0 80 80" fill="none" class="w-full h-full">
+              <path d="M40 8L12 18V38C12 56.5 24 70 40 75C56 70 68 56.5 68 38V18L40 8Z" fill="#46A302"/>
+              <path d="M40 12L16 20.5V38C16 54 26.5 66 40 70.5C53.5 66 64 54 64 38V20.5L40 12Z" fill="#58CC02"/>
+              <!-- Ears/Tufts -->
+              <path d="M22 18L16 10L28 15L22 18Z" fill="#58CC02"/>
+              <path d="M58 18L64 10L52 15L58 18Z" fill="#58CC02"/>
+              <!-- Eyes -->
+              <circle cx="30" cy="36" r="8" fill="white"/>
+              <circle cx="50" cy="36" r="8" fill="white"/>
+              <circle cx="31" cy="36" r="4" fill="#1E293B"/>
+              <circle cx="51" cy="36" r="4" fill="#1E293B"/>
+              <circle cx="32.5" cy="34.5" r="1.5" fill="white"/>
+              <circle cx="52.5" cy="34.5" r="1.5" fill="white"/>
+              <!-- Beak -->
+              <path d="M35 44L40 52L45 44H35Z" fill="#FFC800"/>
+              <!-- Belly Shield Stripe -->
+              <path d="M32 58C35 61 45 61 48 58" stroke="white" stroke-width="3" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="flex-1">
+            <h1 class="text-lg sm:text-xl font-black text-gray-800">Hey there! Ready to train with Shieldy?</h1>
+            <p class="text-sm font-bold text-gray-600 mt-0.5">Master IMDA's 4 Key Online Safety Actions through quick, real-life traps and speak-up scripts.</p>
+            <div class="flex flex-wrap gap-2 mt-3">
+              <button onclick="startCCEQuickPlay()" class="md:hidden btn-3d btn-purple rounded-xl py-1.5 px-3 font-black text-xs uppercase tracking-wide">
+                ⚡ CCE 60s Quick-Play
+              </button>
+              <button onclick="resetProgressPrompt()" class="text-xs font-extrabold text-gray-400 hover:text-gray-600 underline px-2 py-1">
+                Reset Progress
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Units Container (Generated by JS) -->
+        <div id="units-container" class="space-y-10 pb-6"></div>
+      </section>
+
+      <!-- VIEW 2: MINI-GAME (SCAM / HARM SPOTTER) -->
+      <section id="view-minigame" class="hidden max-w-xl mx-auto">
+        <div class="bg-white border-2 border-gray-200 rounded-3xl p-5 sm:p-6 shadow-sm">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h2 class="text-2xl font-black text-gray-800">🎮 Harm Spotter</h2>
+              <p class="text-sm font-bold text-gray-500">Is it <span class="text-[#58CC02]">SAFE</span> or a <span class="text-[#FF4B4B]">TRAP</span>? Decide fast!</p>
+            </div>
+            <div class="text-right">
+              <div class="text-xs font-extrabold uppercase text-gray-400">Best Score</div>
+              <div id="mg-best" class="text-xl font-black text-[#1CB0F6]">0</div>
+            </div>
+          </div>
+
+          <!-- Start Screen -->
+          <div id="mg-start" class="text-center py-8 space-y-5">
+            <div class="w-24 h-24 mx-auto rounded-3xl bg-yellow-100 border-4 border-yellow-300 flex items-center justify-center text-5xl animate-bounce-soft">
+              🕵️
+            </div>
+            <div class="space-y-2">
+              <h3 class="text-xl font-black text-gray-800">60-Second Rapid Fire</h3>
+              <p class="text-sm font-bold text-gray-600 max-w-sm mx-auto">Spot phishing SMS, deepfake promos, cyberbullying DMs, and safe everyday messages. Build your combo multiplier!</p>
+            </div>
+            <button onclick="startMiniGame()" class="btn-3d btn-green rounded-2xl py-3.5 px-10 font-black text-lg uppercase tracking-wide">
+              Start Game
+            </button>
+          </div>
+
+          <!-- Active Game Screen -->
+          <div id="mg-active" class="hidden space-y-5">
+            <div class="flex items-center justify-between bg-gray-100 rounded-2xl px-4 py-2.5 font-black text-sm">
+              <div class="text-orange-500">⏱️ <span id="mg-timer">45</span>s</div>
+              <div class="text-[#1CB0F6]">⭐ Score: <span id="mg-score">0</span></div>
+              <div class="text-[#A568CC]">🔥 <span id="mg-combo">x1</span></div>
+            </div>
+
+            <!-- Simulated Message Card -->
+            <div id="mg-card" class="bg-gray-50 border-2 border-gray-200 rounded-3xl p-5 min-h-[170px] flex flex-col justify-center transition-all">
+              <div class="flex items-center gap-2 mb-2">
+                <span id="mg-channel" class="text-xs font-black uppercase px-2.5 py-1 rounded-full bg-gray-200 text-gray-600">SMS</span>
+                <span id="mg-sender" class="text-sm font-extrabold text-gray-500">+65 8XXX XXXX</span>
+              </div>
+              <p id="mg-text" class="text-lg font-extrabold text-gray-800 leading-snug"></p>
+            </div>
+
+            <!-- Feedback Banner -->
+            <div id="mg-feedback" class="hidden text-center font-black text-sm py-2 px-3 rounded-xl"></div>
+
+            <!-- Action Buttons -->
+            <div class="grid grid-cols-2 gap-4">
+              <button onclick="answerMiniGame(true)" class="btn-3d btn-green rounded-2xl py-4 font-black text-lg uppercase tracking-wide flex items-center justify-center gap-2">
+                <span>✅</span> Safe
+              </button>
+              <button onclick="answerMiniGame(false)" class="btn-3d btn-red rounded-2xl py-4 font-black text-lg uppercase tracking-wide flex items-center justify-center gap-2">
+                <span>🚨</span> Trap
+              </button>
+            </div>
+          </div>
+
+          <!-- Game Over Screen -->
+          <div id="mg-over" class="hidden text-center py-8 space-y-4">
+            <div class="text-6xl">🎉</div>
+            <h3 class="text-2xl font-black text-gray-800">Time's Up!</h3>
+            <p class="text-gray-600 font-bold">You scored <span id="mg-final-score" class="text-[#58CC02] font-black text-xl">0</span> points and earned <span id="mg-final-xp" class="text-[#1CB0F6] font-black">+0 XP</span>!</p>
+            <button onclick="startMiniGame()" class="btn-3d btn-blue rounded-2xl py-3 px-8 font-black text-base uppercase tracking-wide">
+              Play Again
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: REAL-WORLD ACTION HUB (REPORT ROUTER) -->
+      <section id="view-hub" class="hidden space-y-6">
+        <div class="bg-[#FFF1F2] border-2 border-[#FECDD3] rounded-3xl p-5">
+          <h2 class="text-2xl font-black text-[#E11D48]">🚨 Action Hub & Report Router</h2>
+          <p class="text-sm font-bold text-gray-700 mt-1">Don't just comfort a friend or ignore harmful content. Follow this exact escalation path to take real action in Singapore.</p>
+        </div>
+
+        <!-- Step-by-step Escalation Path -->
+        <div class="grid sm:grid-cols-4 gap-3">
+          <div class="bg-white border-2 border-gray-200 border-b-4 rounded-2xl p-4">
+            <div class="w-8 h-8 rounded-full bg-blue-100 text-[#1CB0F6] font-black flex items-center justify-center mb-2">1</div>
+            <h3 class="font-black text-gray-800">Comfort</h3>
+            <p class="text-xs font-bold text-gray-500 mt-1">"I'm glad you told me. This isn't your fault."</p>
+          </div>
+          <div class="bg-white border-2 border-gray-200 border-b-4 rounded-2xl p-4">
+            <div class="w-8 h-8 rounded-full bg-teal-100 text-[#00B894] font-black flex items-center justify-center mb-2">2</div>
+            <h3 class="font-black text-gray-800">Trusted Adult</h3>
+            <p class="text-xs font-bold text-gray-500 mt-1">Loop in a parent, school counsellor, or CCA teacher.</p>
+          </div>
+          <div class="bg-white border-2 border-gray-200 border-b-4 rounded-2xl p-4">
+            <div class="w-8 h-8 rounded-full bg-yellow-100 text-[#E5A500] font-black flex items-center justify-center mb-2">3</div>
+            <h3 class="font-black text-gray-800">Platform Report</h3>
+            <p class="text-xs font-bold text-gray-500 mt-1">Screenshot evidence, block the user, and hit Report in-app.</p>
+          </div>
+          <div class="bg-white border-2 border-gray-200 border-b-4 rounded-2xl p-4">
+            <div class="w-8 h-8 rounded-full bg-rose-100 text-[#FF4B4B] font-black flex items-center justify-center mb-2">4</div>
+            <h3 class="font-black text-gray-800">Escalate</h3>
+            <p class="text-xs font-bold text-gray-500 mt-1">Contact official Singapore agencies below.</p>
+          </div>
+        </div>
+
+        <!-- Singapore Official Resources -->
+        <h3 class="text-lg font-black text-gray-800 pt-2">Where to Report & Get Help</h3>
+        <div class="grid sm:grid-cols-2 gap-4">
+          <a href="https://www.scamshield.gov.sg/" target="_blank" rel="noopener noreferrer" class="btn-3d btn-white rounded-2xl p-4 flex items-start gap-3 text-left">
+            <div class="text-3xl">🛡️</div>
+            <div>
+              <div class="font-black text-gray-800">ScamShield</div>
+              <div class="text-xs font-bold text-gray-500 mt-0.5">Report scam SMS, calls, and WhatsApp/Telegram links. Call <strong>1799</strong> helpline (24/7).</div>
+            </div>
+          </a>
+          <a href="https://www.digitalforlife.gov.sg/" target="_blank" rel="noopener noreferrer" class="btn-3d btn-white rounded-2xl p-4 flex items-start gap-3 text-left">
+            <div class="text-3xl">🇸🇬</div>
+            <div>
+              <div class="font-black text-gray-800">IMDA Digital for Life</div>
+              <div class="text-xs font-bold text-gray-500 mt-0.5">Official guides on the 4 Key Online Safety Actions for parents & youths.</div>
+            </div>
+          </a>
+          <a href="https://www.childrensociety.org.sg/tinklefriend" target="_blank" rel="noopener noreferrer" class="btn-3d btn-white rounded-2xl p-4 flex items-start gap-3 text-left">
+            <div class="text-3xl">💬</div>
+            <div>
+              <div class="font-black text-gray-800">Tinkle Friend (1800-274-4788)</div>
+              <div class="text-xs font-bold text-gray-500 mt-0.5">Free, confidential support helpline & chat for primary school students.</div>
+            </div>
+          </a>
+          <a href="https://www.police.gov.sg/e-services" target="_blank" rel="noopener noreferrer" class="btn-3d btn-white rounded-2xl p-4 flex items-start gap-3 text-left">
+            <div class="text-3xl">🚓</div>
+            <div>
+              <div class="font-black text-gray-800">Singapore Police Force (999)</div>
+              <div class="text-xs font-bold text-gray-500 mt-0.5">For urgent threats, extortion, sextortion, or serious harassment. File an e-report online.</div>
+            </div>
+          </a>
+        </div>
+      </section>
+
+      <!-- VIEW 4: SQUADS & LEAGUES -->
+      <section id="view-squads" class="hidden space-y-6 max-w-2xl mx-auto">
+        <div class="bg-gradient-to-r from-[#CE82FF] to-[#A568CC] text-white rounded-3xl p-5 flex items-center justify-between shadow-sm">
+          <div>
+            <div class="text-xs font-black uppercase tracking-wider opacity-90">Weekly League</div>
+            <h2 class="text-2xl font-black mt-0.5">Sapphire Shield League</h2>
+            <p class="text-sm font-bold opacity-90 mt-1">Top 3 squads unlock bonus streak freezes & badges!</p>
+          </div>
+          <div class="text-5xl">🏆</div>
+        </div>
+
+        <div class="bg-white border-2 border-gray-200 rounded-3xl overflow-hidden">
+          <div id="leaderboard-list" class="divide-y-2 divide-gray-100"></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- MOBILE BOTTOM NAVIGATION -->
+  <nav class="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-white border-t-2 border-gray-200 flex justify-around items-center h-16 px-2">
+    <button onclick="switchTab('learn')" data-nav="learn" class="nav-btn-mob flex flex-col items-center justify-center flex-1 py-1 rounded-xl">
+      <span class="text-2xl">🛡️</span>
+      <span class="text-[10px] font-black uppercase mt-0.5">Learn</span>
+    </button>
+    <button onclick="switchTab('minigame')" data-nav="minigame" class="nav-btn-mob flex flex-col items-center justify-center flex-1 py-1 rounded-xl">
+      <span class="text-2xl">🎮</span>
+      <span class="text-[10px] font-black uppercase mt-0.5">Play</span>
+    </button>
+    <button onclick="switchTab('hub')" data-nav="hub" class="nav-btn-mob flex flex-col items-center justify-center flex-1 py-1 rounded-xl">
+      <span class="text-2xl">🚨</span>
+      <span class="text-[10px] font-black uppercase mt-0.5">Action</span>
+    </button>
+    <button onclick="switchTab('squads')" data-nav="squads" class="nav-btn-mob flex flex-col items-center justify-center flex-1 py-1 rounded-xl">
+      <span class="text-2xl">🏆</span>
+      <span class="text-[10px] font-black uppercase mt-0.5">Squads</span>
+    </button>
+  </nav>
+
+  <!-- INTERACTIVE LESSON MODAL (DUOLINGO-STYLE) -->
+  <div id="lesson-modal" class="fixed inset-0 z-50 bg-white hidden flex-col">
+    <!-- Modal Header -->
+    <div class="max-w-3xl w-full mx-auto px-4 h-16 flex items-center gap-4">
+      <button onclick="closeLesson()" class="text-gray-400 hover:text-gray-600 text-2xl font-black p-2" aria-label="Close">✕</button>
+      <div class="flex-1 h-4 bg-gray-200 rounded-full overflow-hidden">
+        <div id="lesson-progress" class="h-full bg-[#58CC02] rounded-full transition-all duration-300" style="width: 0%"></div>
+      </div>
+      <div class="flex items-center gap-1 font-black text-[#FF4B4B]">
+        <span>❤️</span>
+        <span id="modal-hearts">5</span>
+      </div>
+    </div>
+
+    <!-- Modal Body -->
+    <div class="flex-1 overflow-y-auto px-4 pb-36">
+      <div id="lesson-content" class="max-w-2xl mx-auto pt-4 sm:pt-8 space-y-6">
+        <!-- Dynamically injected question & simulated chat/trap -->
+      </div>
+    </div>
+
+    <!-- Modal Footer (Check / Feedback Bar) -->
+    <div id="lesson-footer" class="fixed bottom-0 left-0 right-0 border-t-2 border-gray-200 bg-white px-4 py-4 transition-colors">
+      <div class="max-w-3xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div id="lesson-feedback" class="hidden w-full sm:w-auto flex items-center gap-3">
+          <div id="feedback-icon" class="w-11 h-11 rounded-full flex items-center justify-center text-2xl flex-shrink-0"></div>
+          <div>
+            <div id="feedback-title" class="font-black text-lg leading-tight"></div>
+            <div id="feedback-msg" class="text-sm font-bold leading-snug"></div>
+          </div>
+        </div>
+        <button id="lesson-action-btn" onclick="handleLessonAction()" disabled class="w-full sm:w-auto btn-3d btn-green rounded-2xl py-3.5 px-10 font-black text-base uppercase tracking-wide opacity-50 cursor-not-allowed ml-auto">
+          Check
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CUSTOM MESSAGE BOX (NO alert() or confirm()) -->
+  <div id="custom-modal" class="fixed inset-0 z-[60] bg-black/50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 text-center space-y-4 shadow-xl border-2 border-gray-200">
+      <div id="cm-icon" class="text-5xl">ℹ️</div>
+      <h3 id="cm-title" class="text-xl font-black text-gray-800"></h3>
+      <p id="cm-body" class="text-sm font-bold text-gray-600"></p>
+      <div id="cm-buttons" class="flex gap-3 justify-center pt-2"></div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // DATA: 4 KEY SAFETY UNITS (IMDA Digital for Life)
+    // =========================================================================
+    const UNITS = [
+      {
+        id: 'set',
+        title: 'Unit 1: SET',
+        subtitle: 'Boundaries, Privacy & Screen Time',
+        colorClass: 'bg-[#00B894] border-[#008B6F]',
+        btnClass: 'btn-teal',
+        lessons: [
+          {
+            id: 'set-1',
+            title: 'Privacy Lockdown',
+            icon: '🔒',
+            questions: [
+              {
+                badge: 'SET • PRIVACY SETTINGS',
+                prompt: 'A random account with zero mutuals follows your public TikTok. What is the safest first step?',
+                sim: { type: 'post', sender: '@free_airpods_sg', label: 'New Follower Alert', text: 'Started following you. Bio: "DM for secret giveaway link!! 🎁"' },
+                options: [
+                  'Switch account to Private & remove suspicious followers',
+                  'DM them back just to see if the giveaway is real',
+                  'Leave your account public so you get more views'
+                ],
+                correct: 0,
+                explain: 'Setting your account to Private and removing strangers limits who can see your face, school uniform, and location.'
+              },
+              {
+                badge: 'SET • SCREEN TIME',
+                prompt: 'Teens in SG average ~8.5 hours on screens a day. It is 12:30 AM and you have a poly/JC test tomorrow. What helps most?',
+                sim: null,
+                options: [
+                  'Turn on App Limits / Sleep Mode and charge your phone outside your reach',
+                  'Promise yourself "just 5 more minutes" of scrolling',
+                  'Keep notifications on loud in case a friend texts'
+                ],
+                correct: 0,
+                explain: 'External boundaries like Focus Mode and keeping the phone across the room beat willpower every time.'
+              }
+            ]
+          },
+          {
+            id: 'set-2',
+            title: 'Password & 2FA Shield',
+            icon: '🔑',
+            questions: [
+              {
+                badge: 'SET • ACCOUNT SECURITY',
+                prompt: 'Your friend says they use the same password for Instagram, MLBB, and email. What should you set up?',
+                sim: null,
+                options: [
+                  'Unique passwords + Two-Factor Authentication (2FA)',
+                  'Add "123" to the end of the password for each app',
+                  'Write all passwords in your public IG bio notes'
+                ],
+                correct: 0,
+                explain: 'If one game or site leaks, unique passwords + 2FA stop hackers from taking over your entire digital life.'
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'think',
+        title: 'Unit 2: THINK',
+        subtitle: 'Pause, Spot Deepfakes & Share Mindfully',
+        colorClass: 'bg-[#FFC800] border-[#E5A500] text-[#523900]',
+        btnClass: 'btn-yellow',
+        lessons: [
+          {
+            id: 'think-1',
+            title: 'Deepfake & Scam Check',
+            icon: '🧠',
+            questions: [
+              {
+                badge: 'THINK • TRAP ALERT',
+                prompt: 'You see a video of a famous SG host promising "$500 daily from home if you click this Telegram link". What do you do?',
+                sim: { type: 'chat', sender: 'VIP Crypto SG', label: 'Forwarded Video', text: '"Guaranteed profit in 2 hours! Even PM endorses this! Join now: t.me/fastcash99"' },
+                options: [
+                  'Pause and verify on official news sites—AI deepfakes mimic real voices & faces',
+                  'Forward it to your family WhatsApp group so they don’t miss out',
+                  'Click the link quickly before it gets deleted'
+                ],
+                correct: 0,
+                explain: 'Too-good-to-be-true investment ads using celebrity videos are classic AI deepfake traps.'
+              },
+              {
+                badge: 'THINK • MINDFUL SHARING',
+                prompt: 'You snapped a funny photo of your classmate sleeping in the lecture hall. Everyone in the group chat wants it.',
+                sim: null,
+                options: [
+                  'Pause and don’t post it—ask yourself if it would embarrass them online forever',
+                  'Post it to your Close Friends story only',
+                  'Put a sticker over one eye and post it on TikTok'
+                ],
+                correct: 0,
+                explain: 'Once uploaded, screenshots live forever. Kind and respectful digital habits protect your friends.'
+              }
+            ]
+          },
+          {
+            id: 'think-2',
+            title: 'Verify Before Reposting',
+            icon: '🔍',
+            questions: [
+              {
+                badge: 'THINK • MISINFORMATION',
+                prompt: 'A viral message claims "School is cancelled tomorrow due to haze!" with zero source. What is your move?',
+                sim: { type: 'chat', sender: 'Class Chat', label: 'Forwarded Many Times', text: 'URGENT!! MOE just cancelled all classes tomorrow! Spread the word!!' },
+                options: [
+                  'Check MOE / CNA official channels before reposting',
+                  'Repost immediately to help your friends',
+                  'Add "not sure if real" and forward it anyway'
+                ],
+                correct: 0,
+                explain: 'Always verify viral claims with official sources (like MOE or gov.sg) before spreading rumours.'
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'report',
+        title: 'Unit 3: REPORT',
+        subtitle: 'Block & Escalate Online Harms',
+        colorClass: 'bg-[#FF4B4B] border-[#EA2B2B]',
+        btnClass: 'btn-red',
+        lessons: [
+          {
+            id: 'report-1',
+            title: 'Phishing Trap Drill',
+            icon: '🚨',
+            questions: [
+              {
+                badge: 'REPORT • TRAP ALERT',
+                prompt: 'You receive an urgent SMS about a parcel fee. 61% of people ignore harmful content—what should YOU do instead?',
+                sim: { type: 'chat', sender: '+65 9123 4567', label: 'SMS Alert', text: '[SingPost] Your parcel is held! Pay $1.50 fee within 2 hrs or it will be destroyed: bit.ly/sg-post-pay' },
+                options: [
+                  'Do NOT click. Block the number and report it on the ScamShield app',
+                  'Reply "STOP" to unsubscribe from the SMS',
+                  'Ignore it and delete the chat'
+                ],
+                correct: 0,
+                explain: 'Blocking and reporting on ScamShield helps protect everyone else in Singapore from the exact same scam link.'
+              }
+            ]
+          },
+          {
+            id: 'report-2',
+            title: 'Harassment Escalation',
+            icon: '🛡️',
+            questions: [
+              {
+                badge: 'REPORT • HARMFUL CONTENT',
+                prompt: 'Someone keeps leaving abusive comments on your friend’s Instagram post. What is the complete REPORT action?',
+                sim: null,
+                options: [
+                  'Screenshot for evidence, Block the account, and Report it to Instagram',
+                  'Argue with the bully in the comments section',
+                  'Just mute the comments and hope it stops'
+                ],
+                correct: 0,
+                explain: 'Evidence + Block + Platform Report breaks the cycle and alerts moderators to remove harmful content.'
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'engage',
+        title: 'Unit 4: ENGAGE & SUPPORT',
+        subtitle: 'Speak-Up Scripts: Bystander to Defender',
+        colorClass: 'bg-[#1CB0F6] border-[#1899D6]',
+        btnClass: 'btn-blue',
+        lessons: [
+          {
+            id: 'engage-1',
+            title: 'Airline Crew Speak-Up',
+            icon: '💬',
+            questions: [
+              {
+                badge: 'ENGAGE • SPEAK-UP SCRIPT',
+                prompt: 'A friend DMs you crying because a stranger is threatening to leak their private photos. Which script moves from comforting to REAL action?',
+                sim: { type: 'chat', sender: 'Kai (Best Friend)', label: 'Instagram DM', text: '"idk what to do… they said if I don’t send money they’ll post it to my whole school 😭"' },
+                options: [
+                  '"I hear you & it’s not your fault. Let’s screenshot it together and tell your school counsellor or make a police report right now."',
+                  '"OMG that’s so scary! Don’t worry okay, just sleep it off."',
+                  '"Just send them the money quickly so they delete it."'
+                ],
+                correct: 0,
+                explain: 'Modeled on airline crew communication: validate first, state the action clearly, and take the step together.'
+              },
+              {
+                badge: 'ENGAGE • BYSTANDER TO DEFENDER',
+                prompt: 'People in your CCA group chat are making fun of a junior’s appearance. How do you step in safely?',
+                sim: null,
+                options: [
+                  'Say "Hey guys, let’s keep this chat respectful," then DM the junior to check in',
+                  'Stay silent because you don’t want to be targeted too',
+                  'Laugh react so you fit in with the group'
+                ],
+                correct: 0,
+                explain: 'One calm voice in a group chat shifts the norm and lets the target know they aren’t alone.'
+              }
+            ]
+          }
+        ]
+      }
+    ];
+
+    const MINIGAME_CARDS = [
+      { channel: 'SMS', sender: 'DBS-Alert', text: 'Your account is suspended. Click dbs-verify-sg.xyz within 1 hour to unlock.', isSafe: false, note: 'Fake domain! Banks never send clickable unlock links.' },
+      { channel: 'WhatsApp', sender: 'Mum', text: 'Buying chicken rice for dinner, do you want extra egg?', isSafe: true, note: 'Totally normal message from Mum.' },
+      { channel: 'Telegram', sender: 'EasyCash Jobs', text: 'Earn $300/day just by liking YouTube videos! No experience needed!', isSafe: false, note: 'Classic job scam trap.' },
+      { channel: 'Instagram DM', sender: '@your_bestie', text: 'Bro did you finish the chem tutorial? Send notes pls 🙏', isSafe: true, note: 'Normal school chat with a known friend.' },
+      { channel: 'TikTok Comment', sender: '@hater99', text: 'Nobody likes you, just delete your account already.', isSafe: false, note: 'Cyberbullying — Block & Report.' },
+      { channel: 'SMS', sender: 'Gov.sg', text: 'Reminder: Verify official links end in .gov.sg. Stay safe online.', isSafe: true, note: 'Legitimate safety reminder.' },
+      { channel: 'Instagram DM', sender: '@promo_sneakers', text: 'OMG is this you in this embarrassing video?? link-check.cc/vid', isSafe: false, note: 'Phishing trap designed to steal your login.' },
+      { channel: 'Group Chat', sender: 'Alex', text: 'Reminder: CCA training starts at 4pm at the MPH tomorrow!', isSafe: true, note: 'Safe everyday update.' }
+    ];
+
+    const SQUADS = [
+      { name: 'JC Digital Defenders', xp: 2450, members: 14, emoji: '🛡️' },
+      { name: 'Poly Cyber Guardians', xp: 1980, members: 18, emoji: '⚡', isUser: true },
+      { name: 'ITE Shield Squad', xp: 1740, members: 12, emoji: '🔥' },
+      { name: 'Uni Net Protectors', xp: 1510, members: 10, emoji: '🚀' },
+      { name: 'Sec 4 Safety Crew', xp: 1290, members: 15, emoji: '🌟' }
+    ];
+
+    // =========================================================================
+    // STATE & LOCAL STORAGE
+    // =========================================================================
+    const DEFAULT_STATE = { streak: 3, xp: 120, hearts: 5, completed: [], bestMgScore: 0 };
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem('shieldquest_state');
+        return saved ? { ...DEFAULT_STATE, ...JSON.parse(saved) } : { ...DEFAULT_STATE };
+      } catch (e) {
+        return { ...DEFAULT_STATE };
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem('shieldquest_state', JSON.stringify(state));
+      } catch (e) {}
+      renderStats();
+    }
+
+    function renderStats() {
+      document.getElementById('stat-streak').textContent = state.streak;
+      document.getElementById('stat-xp').textContent = state.xp;
+      document.getElementById('stat-hearts').textContent = state.hearts;
+      document.getElementById('modal-hearts').textContent = state.hearts;
+      document.getElementById('mg-best').textContent = state.bestMgScore;
+    }
+
+    // =========================================================================
+    // NAVIGATION
+    // =========================================================================
+    function switchTab(tab) {
+      ['learn', 'minigame', 'hub', 'squads'].forEach(id => {
+        document.getElementById(`view-${id}`).classList.toggle('hidden', id !== tab);
+      });
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.nav === tab;
+        btn.classList.toggle('bg-[#DDF4FF]', active);
+        btn.classList.toggle('border-[#84D8FF]', active);
+        btn.classList.toggle('text-[#1CB0F6]', active);
+        btn.classList.toggle('text-gray-600', !active);
+      });
+      document.querySelectorAll('.nav-btn-mob').forEach(btn => {
+        const active = btn.dataset.nav === tab;
+        btn.classList.toggle('text-[#1CB0F6]', active);
+        btn.classList.toggle('bg-sky-50', active);
+        btn.classList.toggle('text-gray-400', !active);
+      });
+      if (tab === 'squads') renderLeaderboard();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // RENDER LEARNING PATH
+    // =========================================================================
+    function renderUnits() {
+      const container = document.getElementById('units-container');
+      container.innerHTML = '';
+
+      UNITS.forEach((unit, uIdx) => {
+        const section = document.createElement('div');
+        section.className = 'space-y-6';
+
+        // Unit Header Banner
+        section.innerHTML = `
+          <div class="${unit.colorClass} border-b-4 rounded-3xl p-4 sm:p-5 text-white flex items-center justify-between shadow-sm">
+            <div>
+              <h2 class="text-xl sm:text-2xl font-black">${unit.title}</h2>
+              <p class="text-xs sm:text-sm font-bold opacity-90">${unit.subtitle}</p>
+            </div>
+            <div class="hidden sm:flex items-center gap-1 bg-white/20 px-3 py-1.5 rounded-xl font-black text-xs uppercase">
+              <span>Unit ${uIdx + 1}</span>
+            </div>
+          </div>
+          <div class="flex flex-col items-center gap-6 py-2">
+            ${unit.lessons.map((lesson, lIdx) => {
+              const isDone = state.completed.includes(lesson.id);
+              const offset = lIdx % 2 === 0 ? 'translate-x-0 sm:-translate-x-10' : 'translate-x-0 sm:translate-x-10';
+              return `
+                <div class="flex flex-col items-center ${offset}">
+                  <button onclick="openLesson('${unit.id}', '${lesson.id}')" class="path-node btn-3d ${isDone ? 'btn-yellow' : unit.btnClass} shadow-md">
+                    <span class="text-3xl">${isDone ? '⭐' : lesson.icon}</span>
+                  </button>
+                  <span class="mt-2 font-black text-sm text-gray-700">${lesson.title}</span>
+                  ${isDone ? '<span class="text-[11px] font-extrabold text-[#E5A500] uppercase">Completed</span>' : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+        container.appendChild(section);
+      });
+    }
+
+    // =========================================================================
+    // LESSON MODAL LOGIC
+    // =========================================================================
+    let activeLesson = null;
+    let currentQIdx = 0;
+    let selectedOption = null;
+    let lessonMode = 'check'; // 'check' | 'next'
+
+    function openLesson(unitId, lessonId) {
+      if (state.hearts <= 0) {
+        state.hearts = 5; // Friendly auto-refill so learners never get stuck
+        saveState();
+      }
+      const unit = UNITS.find(u => u.id === unitId);
+      const lesson = unit.lessons.find(l => l.id === lessonId);
+      activeLesson = { unit, lesson };
+      currentQIdx = 0;
+      document.getElementById('lesson-modal').classList.remove('hidden');
+      document.getElementById('lesson-modal').classList.add('flex');
+      renderQuestion();
+    }
+
+    function startCCEQuickPlay() {
+      // Combine 4 rapid questions from all 4 units for school booths / CCE lessons
+      const quickQuestions = [
+        UNITS[0].lessons[0].questions[0],
+        UNITS[1].lessons[0].questions[0],
+        UNITS[2].lessons[0].questions[0],
+        UNITS[3].lessons[0].questions[0]
+      ];
+      activeLesson = {
+        unit: { id: 'cce', title: 'CCE 60s Mode' },
+        lesson: { id: 'cce-quick', title: 'Quick-Play Challenge', questions: quickQuestions }
+      };
+      currentQIdx = 0;
+      document.getElementById('lesson-modal').classList.remove('hidden');
+      document.getElementById('lesson-modal').classList.add('flex');
+      renderQuestion();
+    }
+
+    function closeLesson() {
+      document.getElementById('lesson-modal').classList.add('hidden');
+      document.getElementById('lesson-modal').classList.remove('flex');
+      activeLesson = null;
+    }
+
+    function renderQuestion() {
+      selectedOption = null;
+      lessonMode = 'check';
+      const q = activeLesson.lesson.questions[currentQIdx];
+      const pct = (currentQIdx / activeLesson.lesson.questions.length) * 100;
+      document.getElementById('lesson-progress').style.width = `${pct}%`;
+
+      // Reset Footer
+      const footer = document.getElementById('lesson-footer');
+      footer.className = 'fixed bottom-0 left-0 right-0 border-t-2 border-gray-200 bg-white px-4 py-4 transition-colors';
+      document.getElementById('lesson-feedback').classList.add('hidden');
+      const actionBtn = document.getElementById('lesson-action-btn');
+      actionBtn.textContent = 'Check';
+      actionBtn.className = 'w-full sm:w-auto btn-3d btn-green rounded-2xl py-3.5 px-10 font-black text-base uppercase tracking-wide opacity-50 cursor-not-allowed ml-auto';
+      actionBtn.disabled = true;
+
+      const simHtml = q.sim ? `
+        <div class="bg-gray-50 border-2 border-gray-200 rounded-2xl p-4 shadow-inner">
+          <div class="flex items-center justify-between text-xs font-extrabold text-gray-500 mb-1.5">
+            <span>${q.sim.sender}</span>
+            <span class="bg-rose-100 text-[#FF4B4B] px-2 py-0.5 rounded-full uppercase">${q.sim.label}</span>
+          </div>
+          <p class="text-base font-extrabold text-gray-800">${q.sim.text}</p>
+        </div>
+      ` : '';
+
+      document.getElementById('lesson-content').innerHTML = `
+        <div class="space-y-4">
+          <span class="inline-block text-xs font-black uppercase tracking-wider px-3 py-1 rounded-full bg-purple-100 text-[#A568CC]">${q.badge}</span>
+          <h2 class="text-xl sm:text-2xl font-black text-gray-800 leading-snug">${q.prompt}</h2>
+          ${simHtml}
+        </div>
+        <div class="space-y-3">
+          ${q.options.map((opt, i) => `
+            <button onclick="selectOption(${i})" id="opt-${i}" class="w-full btn-3d btn-white rounded-2xl p-4 text-left font-extrabold text-sm sm:text-base flex items-center gap-3">
+              <span class="w-7 h-7 rounded-lg border-2 border-gray-200 flex items-center justify-center text-xs font-black text-gray-400 flex-shrink-0">${i + 1}</span>
+              <span>${opt}</span>
+            </button>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function selectOption(idx) {
+      if (lessonMode !== 'check') return;
+      selectedOption = idx;
+      document.querySelectorAll('[id^="opt-"]').forEach((el, i) => {
+        el.classList.toggle('selected', i === idx);
+      });
+      const actionBtn = document.getElementById('lesson-action-btn');
+      actionBtn.disabled = false;
+      actionBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+    }
+
+    function handleLessonAction() {
+      const q = activeLesson.lesson.questions[currentQIdx];
+      const footer = document.getElementById('lesson-footer');
+      const fb = document.getElementById('lesson-feedback');
+      const fbIcon = document.getElementById('feedback-icon');
+      const fbTitle = document.getElementById('feedback-title');
+      const fbMsg = document.getElementById('feedback-msg');
+      const actionBtn = document.getElementById('lesson-action-btn');
+
+      if (lessonMode === 'check') {
+        const isCorrect = selectedOption === q.correct;
+        lessonMode = 'next';
+        fb.classList.remove('hidden');
+
+        if (isCorrect) {
+          document.getElementById(`opt-${selectedOption}`).classList.add('correct');
+          footer.className = 'fixed bottom-0 left-0 right-0 border-t-2 border-[#A5ED6E] bg-[#D7FFB8] px-4 py-4';
+          fbIcon.className = 'w-11 h-11 rounded-full bg-white text-[#58CC02] flex items-center justify-center text-2xl flex-shrink-0 font-black';
+          fbIcon.textContent = '✓';
+          fbTitle.className = 'font-black text-lg text-[#46A302]';
+          fbTitle.textContent = 'Awesome choice!';
+          fbMsg.className = 'text-sm font-bold text-[#3B8802]';
+          fbMsg.textContent = q.explain;
+          actionBtn.className = 'w-full sm:w-auto btn-3d btn-green rounded-2xl py-3.5 px-10 font-black text-base uppercase tracking-wide ml-auto';
+          actionBtn.textContent = 'Continue';
+        } else {
+          state.hearts = Math.max(0, state.hearts - 1);
+          saveState();
+          document.getElementById(`opt-${selectedOption}`).classList.add('wrong');
+          document.getElementById(`opt-${q.correct}`).classList.add('correct');
+          document.getElementById('lesson-content').classList.add('animate-shake');
+          setTimeout(() => document.getElementById('lesson-content').classList.remove('animate-shake'), 400);
+
+          footer.className = 'fixed bottom-0 left-0 right-0 border-t-2 border-[#FF9C9E] bg-[#FFDFE0] px-4 py-4';
+          fbIcon.className = 'w-11 h-11 rounded-full bg-white text-[#FF4B4B] flex items-center justify-center text-2xl flex-shrink-0 font-black';
+          fbIcon.textContent = '✕';
+          fbTitle.className = 'font-black text-lg text-[#EA2B2B]';
+          fbTitle.textContent = 'Not quite!';
+          fbMsg.className = 'text-sm font-bold text-[#C81E1E]';
+          fbMsg.textContent = q.explain;
+          actionBtn.className = 'w-full sm:w-auto btn-3d btn-red rounded-2xl py-3.5 px-10 font-black text-base uppercase tracking-wide ml-auto';
+          actionBtn.textContent = 'Got it';
+        }
+      } else {
+        currentQIdx++;
+        if (currentQIdx < activeLesson.lesson.questions.length) {
+          renderQuestion();
+        } else {
+          completeLesson();
+        }
+      }
+    }
+
+    function completeLesson() {
+      document.getElementById('lesson-progress').style.width = '100%';
+      const earnedXP = 25;
+      state.xp += earnedXP;
+      if (activeLesson.lesson.id !== 'cce-quick' && !state.completed.includes(activeLesson.lesson.id)) {
+        state.completed.push(activeLesson.lesson.id);
+      }
+      saveState();
+      renderUnits();
+      fireConfetti();
+      closeLesson();
+      showCustomModal('🎉', 'Lesson Complete!', `You earned +${earnedXP} XP Gems and leveled up your online safety instincts!`, [
+        { label: 'Awesome!', cls: 'btn-green', onClick: closeCustomModal }
+      ]);
+    }
+
+    // =========================================================================
+    // MINI-GAME: SCAM / HARM SPOTTER
+    // =========================================================================
+    let mgTimerInt = null;
+    let mgTime = 45;
+    let mgScore = 0;
+    let mgCombo = 1;
+    let currentMgCard = null;
+
+    function startMiniGame() {
+      mgTime = 45;
+      mgScore = 0;
+      mgCombo = 1;
+      document.getElementById('mg-start').classList.add('hidden');
+      document.getElementById('mg-over').classList.add('hidden');
+      document.getElementById('mg-active').classList.remove('hidden');
+      document.getElementById('mg-timer').textContent = mgTime;
+      document.getElementById('mg-score').textContent = mgScore;
+      document.getElementById('mg-combo').textContent = `x${mgCombo}`;
+      nextMgCard();
+
+      clearInterval(mgTimerInt);
+      mgTimerInt = setInterval(() => {
+        mgTime--;
+        document.getElementById('mg-timer').textContent = mgTime;
+        if (mgTime <= 0) endMiniGame();
+      }, 1000);
+    }
+
+    function nextMgCard() {
+      currentMgCard = MINIGAME_CARDS[Math.floor(Math.random() * MINIGAME_CARDS.length)];
+      document.getElementById('mg-channel').textContent = currentMgCard.channel;
+      document.getElementById('mg-sender').textContent = currentMgCard.sender;
+      document.getElementById('mg-text').textContent = currentMgCard.text;
+    }
+
+    function answerMiniGame(guessSafe) {
+      const fb = document.getElementById('mg-feedback');
+      fb.classList.remove('hidden');
+      if (guessSafe === currentMgCard.isSafe) {
+        mgScore += 10 * mgCombo;
+        mgCombo = Math.min(4, mgCombo + 1);
+        fb.className = 'text-center font-black text-sm py-2 px-3 rounded-xl bg-green-100 text-[#46A302]';
+        fb.textContent = `Correct! ${currentMgCard.note}`;
+      } else {
+        mgCombo = 1;
+        fb.className = 'text-center font-black text-sm py-2 px-3 rounded-xl bg-rose-100 text-[#EA2B2B]';
+        fb.textContent = `Oops! ${currentMgCard.note}`;
+        document.getElementById('mg-card').classList.add('animate-shake');
+        setTimeout(() => document.getElementById('mg-card').classList.remove('animate-shake'), 350);
+      }
+      document.getElementById('mg-score').textContent = mgScore;
+      document.getElementById('mg-combo').textContent = `x${mgCombo}`;
+      setTimeout(nextMgCard, 350);
+    }
+
+    function endMiniGame() {
+      clearInterval(mgTimerInt);
+      document.getElementById('mg-active').classList.add('hidden');
+      document.getElementById('mg-over').classList.remove('hidden');
+      const earnedXP = Math.round(mgScore / 5);
+      state.xp += earnedXP;
+      if (mgScore > state.bestMgScore) state.bestMgScore = mgScore;
+      saveState();
+      document.getElementById('mg-final-score').textContent = mgScore;
+      document.getElementById('mg-final-xp').textContent = `+${earnedXP} XP`;
+      fireConfetti();
+    }
+
+    // =========================================================================
+    // LEADERBOARD (SQUADS)
+    // =========================================================================
+    function renderLeaderboard() {
+      const list = document.getElementById('leaderboard-list');
+      const sorted = SQUADS.map(s => s.isUser ? { ...s, xp: 1860 + state.xp } : s).sort((a, b) => b.xp - a.xp);
+      list.innerHTML = sorted.map((sq, idx) => `
+        <div class="flex items-center justify-between px-5 py-4 ${sq.isUser ? 'bg-sky-50' : 'bg-white'}">
+          <div class="flex items-center gap-4">
+            <span class="w-6 font-black text-lg ${idx === 0 ? 'text-yellow-500' : idx === 1 ? 'text-gray-500' : idx === 2 ? 'text-amber-600' : 'text-gray-400'}">${idx + 1}</span>
+            <span class="text-2xl">${sq.emoji}</span>
+            <div>
+              <div class="font-black text-gray-800">${sq.name} ${sq.isUser ? '<span class="text-[10px] bg-[#1CB0F6] text-white px-2 py-0.5 rounded-full uppercase ml-1">You</span>' : ''}</div>
+              <div class="text-xs font-bold text-gray-400">${sq.members} active members</div>
+            </div>
+          </div>
+          <div class="font-black text-[#1CB0F6]">${sq.xp} XP</div>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
+    // CUSTOM MODAL & RESET
+    // =========================================================================
+    function showCustomModal(icon, title, body, buttons) {
+      document.getElementById('cm-icon').textContent = icon;
+      document.getElementById('cm-title').textContent = title;
+      document.getElementById('cm-body').textContent = body;
+      const btnWrap = document.getElementById('cm-buttons');
+      btnWrap.innerHTML = '';
+      buttons.forEach(b => {
+        const btn = document.createElement('button');
+        btn.className = `btn-3d ${b.cls} rounded-2xl py-2.5 px-6 font-black text-sm uppercase`;
+        btn.textContent = b.label;
+        btn.onclick = b.onClick;
+        btnWrap.appendChild(btn);
+      });
+      document.getElementById('custom-modal').classList.remove('hidden');
+      document.getElementById('custom-modal').classList.add('flex');
+    }
+
+    function closeCustomModal() {
+      document.getElementById('custom-modal').classList.add('hidden');
+      document.getElementById('custom-modal').classList.remove('flex');
+    }
+
+    function resetProgressPrompt() {
+      showCustomModal('🔄', 'Reset Progress?', 'This will clear your XP, completed lessons, and high score.', [
+        { label: 'Cancel', cls: 'btn-white', onClick: closeCustomModal },
+        {
+          label: 'Reset',
+          cls: 'btn-red',
+          onClick: () => {
+            state = { ...DEFAULT_STATE };
+            saveState();
+            renderUnits();
+            closeCustomModal();
+          }
+        }
+      ]);
+    }
+
+    // =========================================================================
+    // SIMPLE CONFETTI BURST
+    // =========================================================================
+    function fireConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ['#58CC02', '#1CB0F6', '#FFC800', '#FF4B4B', '#CE82FF'];
+      const particles = Array.from({ length: 70 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * 100,
+        size: 6 + Math.random() * 6,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        vy: 3 + Math.random() * 4,
+        vx: (Math.random() - 0.5) * 4,
+        rot: Math.random() * Math.PI
+      }));
+      let frames = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += 0.1;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+          ctx.restore();
+        });
+        if (++frames < 110) requestAnimationFrame(draw);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      draw();
+    }
+
+    // Initialize App
+    window.onload = function () {
+      renderStats();
+      renderUnits();
+      switchTab('learn');
+    };
+  </script>
+</body>
+</html>
